@@ -1,4 +1,4 @@
-HARVESTER_VERSION = "Hvst-1.5.0".freeze
+HARVESTER_VERSION = "Hvst-1.6.0-fs".freeze
 # better output,
 # different dealing with DataCite (they have a unique type header)
 # handle large extruct output,
