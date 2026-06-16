@@ -76,5 +76,21 @@ RSpec.describe FAIRChampionHarvester::URL do
       )
       expect(meta.comments.join).to include("parser could not be found")
     end
+
+    it "uses the absolute final URI for unknown content extraction" do
+      stub_resolution(parser: nil, content_type: "application/octet-stream", final_uri: "https://example.org/final")
+      allow(FAIRChampionHarvester::Tika).to receive(:do_tika)
+      allow(FAIRChampionHarvester::Distiller).to receive(:do_distiller)
+      allow(FAIRChampionHarvester::Extruct).to receive(:do_extruct)
+
+      described_class.resolve_url(guid: guid, meta: meta)
+
+      expect(FAIRChampionHarvester::Extruct).to have_received(:do_extruct).with(
+        meta,
+        "https://example.org/final",
+        content_type: "application/octet-stream",
+        body_prefix: "body"
+      )
+    end
   end
 end
