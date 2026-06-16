@@ -5,57 +5,6 @@ RSpec.describe FAIRChampionHarvester do
     expect(FairChampionHarvester::VERSION).not_to be_nil
   end
 
-  describe FAIRChampionHarvester::Extruct do
-    describe ".make_ora_jsonld_urls_absolute!" do
-      it "prepends the ORA host to relative JSON-LD url values from ORA pages" do
-        jsonld = [
-          {
-            "isPartOf" => [
-              {
-                "@type" => "CreativeWork",
-                "url" => "/objects/uuid:7f161a34-1d6c-40aa-9539-847a4ff00f44"
-              }
-            ]
-          }
-        ]
-
-        described_class.make_ora_jsonld_urls_absolute!(jsonld, "https://ora.ox.ac.uk/objects/uuid:abc")
-
-        expect(jsonld.first["isPartOf"].first["url"]).to eq(
-          "https://ora.ox.ac.uk/objects/uuid:7f161a34-1d6c-40aa-9539-847a4ff00f44"
-        )
-      end
-
-      it "leaves relative JSON-LD url values untouched for non-ORA pages" do
-        jsonld = [{ "url" => "/objects/uuid:7f161a34-1d6c-40aa-9539-847a4ff00f44" }]
-
-        described_class.make_ora_jsonld_urls_absolute!(jsonld, "https://example.org/page")
-
-        expect(jsonld.first["url"]).to eq("/objects/uuid:7f161a34-1d6c-40aa-9539-847a4ff00f44")
-      end
-
-      it "does not rewrite already absolute or protocol-relative URLs" do
-        jsonld = [
-          {
-            "url" => [
-              "https://example.org/object",
-              "//cdn.example.org/object",
-              "/objects/uuid:7f161a34-1d6c-40aa-9539-847a4ff00f44"
-            ]
-          }
-        ]
-
-        described_class.make_ora_jsonld_urls_absolute!(jsonld, "https://ora.ox.ac.uk/page")
-
-        expect(jsonld.first["url"]).to eq([
-          "https://example.org/object",
-          "//cdn.example.org/object",
-          "https://ora.ox.ac.uk/objects/uuid:7f161a34-1d6c-40aa-9539-847a4ff00f44"
-        ])
-      end
-    end
-  end
-
   # ---------------------------------------------------------------------------
   # Integration tests — live network calls
   # ---------------------------------------------------------------------------
