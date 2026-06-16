@@ -1,5 +1,23 @@
 # frozen_string_literal: true
 
+require "simplecov"
+
+formatters = [SimpleCov::Formatter::HTMLFormatter]
+
+if ENV["CI"] || ENV["COVERALLS_REPO_TOKEN"]
+  begin
+    require "coveralls"
+    formatters << Coveralls::SimpleCov::Formatter
+  rescue LoadError
+    # Coveralls is optional for local test runs.
+  end
+end
+
+SimpleCov.formatter = SimpleCov::Formatter::MultiFormatter.new(formatters)
+SimpleCov.start do
+  add_filter "/spec/"
+end
+
 require "fair_champion_harvester"
 
 RSpec.configure do |config|

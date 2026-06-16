@@ -7,6 +7,7 @@ module FAIRChampionHarvester
       application/msword|application/vnd\.
     }ix
     BINARY_MAGIC_BYTES = /\A(%PDF|PK\x03\x04|GIF8|\x89PNG|\xFF\xD8\xFF|\xD0\xCF|\x1F\x8B)/n
+    ORA_BASE_URL = "https://ora.ox.ac.uk".freeze
 
     def self.do_extruct(meta, uri, content_type: nil, body_prefix: nil)
       if content_type&.match?(BINARY_CONTENT_TYPE)
@@ -47,6 +48,7 @@ module FAIRChampionHarvester
         # $stderr.puts "\n\n\n\nFOUND JSON-LD\n#{json["json-ld"]} content\n\n\n"
         meta.comments << "INFO: the extruct tool found parseable data at #{uri}\n"
 
+        make_ora_jsonld_urls_absolute!(json["json-ld"], uri)
         Core.parse_rdf(meta, json["json-ld"].to_json, "application/ld+json") if json["json-ld"].any? # RDF
         meta.merge_hash(json["microdata"].first) if json["microdata"].any?
         meta.merge_hash(json["microformat"].first) if json["microformat"].any?
@@ -56,6 +58,37 @@ module FAIRChampionHarvester
         meta.merge_hash(json.first) if json.first.is_a? Hash
       else
         meta.comments << "WARN: the extruct tool failed to find parseable data at #{uri}\n"
+      end
+    end
+
+    def self.make_ora_jsonld_urls_absolute!(jsonld, uri)
+      return jsonld unless uri.to_s.include?("ora.ox.ac.uk")
+
+      make_relative_urls_absolute!(jsonld)
+    end
+
+    def self.make_relative_urls_absolute!(value)
+      case value
+      when Array
+        value.each { |item| make_relative_urls_absolute!(item) }
+      when Hash
+        value.each do |key, child|
+          value[key] = make_url_value_absolute(child) if key == "url"
+          make_relative_urls_absolute!(value[key])
+        end
+      end
+
+      value
+    end
+
+    def self.make_url_value_absolute(value)
+      case value
+      when String
+        value.start_with?("/") && !value.start_with?("//") ? "#{ORA_BASE_URL}#{value}" : value
+      when Array
+        value.map { |item| make_url_value_absolute(item) }
+      else
+        value
       end
     end
   end

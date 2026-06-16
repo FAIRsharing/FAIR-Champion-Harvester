@@ -2,6 +2,10 @@ source "https://rubygems.org"
 
 gemspec
 
+gem "irb"
+gem "csv"
+gem "coveralls_reborn", require: false
+
 group :development, :test do
   gem "dotenv", "~> 2.8" # Add dotenv for local environment variables
 end

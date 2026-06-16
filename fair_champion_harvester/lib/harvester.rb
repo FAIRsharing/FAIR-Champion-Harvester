@@ -346,13 +346,6 @@ module FAIRChampionHarvester
       warn "In fetch routine now.  "
       begin
         warn "executing call over the Web to #{guid}"
-        # response = RestClient::Request.execute(
-        #   method: :get,
-        #   url: guid.to_s,
-        #   # user: user,
-        #   # password: pass,
-        #   headers: headers
-        # )
         response = HTTP
                    .headers(headers).follow
                    .get(guid.to_s) # or full URL
@@ -386,25 +379,6 @@ module FAIRChampionHarvester
         meta.comments << "WARN: HTTP error #{e.message} encountered when trying to resolve #{guid}\n" if meta
         false
       end
-      # rescue RestClient::ExceptionWithResponse => e
-      #   warn "ERROR! #{e.response}"
-      #   FAIRChampionHarvester::Cache.writeErrorToCache(guid, headers)
-      #   meta.comments << "WARN: HTTP error #{e} encountered when trying to resolve #{guid}\n" if meta
-      #   false
-      #   # now we are returning 'False', and we will check that with an \"if\" statement in our main code
-      # rescue RestClient::Exception => e
-      #   warn "ERROR! #{e}"
-      #   meta.comments << "WARN: HTTP error #{e} encountered when trying to resolve #{guid}\n" if meta
-      #   FAIRChampionHarvester::Cache.writeErrorToCache(guid, headers)
-      #   false
-      #   # now we are returning 'False', and we will check that with an \"if\" statement in our main code
-      # rescue Exception => e
-      #   warn "ERROR! #{e}"
-      #   meta.comments << "WARN: HTTP error #{e} encountered when trying to resolve #{guid}\n" if meta
-      #   FAIRChampionHarvester::Cache.writeErrorToCache(guid, headers)
-      #   false
-      #   # now we are returning 'False', and we will check that with an \"if\" statement in our main code
-      # end # you can capture the Exception and do something useful with it!\n",
     end
 
     def self.simplefetch(url, headers = FAIRChampionHarvester::Utils::AcceptHeader, _meta = nil) # we will try to retrieve turtle whenever possible
@@ -435,56 +409,6 @@ module FAIRChampionHarvester
       # Catch any other unexpected errors
       warn "Unexpected error while fetching #{url}: #{e.class} - #{e.message}"
       false
-    end
-
-    # this returns the URI that results from all redirects, etc.
-    def self.head(url, headers = FAIRChampionHarvester::Utils::AcceptHeader)
-      response = RestClient::Request.execute({
-                                               method: :head,
-                                               url: url.to_s,
-                                               # user: user,
-                                               # password: pass,
-                                               headers: headers
-                                             })
-      response.headers
-    rescue RestClient::ExceptionWithResponse => e
-      warn e.response
-      false
-    # now we are returning 'False', and we will check that with an \"if\" statement in our main code
-    rescue RestClient::Exception => e
-      warn e.response
-      false
-    # now we are returning 'False', and we will check that with an \"if\" statement in our main code
-    rescue StandardError => e
-      warn e
-      false
-      # now we are returning 'False', and we will check that with an \"if\" statement in our main code
-      # you can capture the Exception and do something useful with it!\n",
-    end
-
-    # this returns the URI that results from all redirects, etc.
-    def self.resolve(url, headers = FAIRChampionHarvester::Utils::AcceptHeader)
-      response = RestClient::Request.execute({
-                                               method: :head,
-                                               url: url.to_s,
-                                               # user: user,
-                                               # password: pass,
-                                               headers: headers
-                                             })
-      response.request.url
-    rescue RestClient::ExceptionWithResponse => e
-      warn e.response
-      false
-    # now we are returning 'False', and we will check that with an \"if\" statement in our main code
-    rescue RestClient::Exception => e
-      warn e.response
-      false
-    # now we are returning 'False', and we will check that with an \"if\" statement in our main code
-    rescue StandardError => e
-      warn e
-      false
-      # now we are returning 'False', and we will check that with an \"if\" statement in our main code
-      # you can capture the Exception and do something useful with it!\n",
     end
   end # END OF Harvester CLASS
 end
